@@ -1,5 +1,5 @@
 #!/bin/bash
-# renders the elevator scenes and serves the finished clips on port 8000
+# renders the elevator scenes and serves the finished clips on port 10100
 R=https://raw.githubusercontent.com/17mirr/Kai-videos/main
 export DEBIAN_FRONTEND=noninteractive
 T0=$(date +%s); say(){ echo "RR $(( $(date +%s)-T0 ))s $*"; }
@@ -11,7 +11,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null 2>&1; export PATH=$HO
 uv venv -q --python 3.13 bv; uv pip install -q --python bv/bin/python bpy==5.3.1 numpy || uv pip install -q --python bv/bin/python bpy numpy
 wait; cat p_* | tar x; say SETUP $(ls elev | wc -l) $(du -sh rb | cut -f1); nvidia-smi --query-gpu=name,memory.used,utilization.gpu --format=csv,noheader
 export EROOT=/workspace/r/elev RBROOT=/workspace/r/rb/ OUT=/workspace/out GPU=1
-cd /workspace/srv; (python3 -m http.server 8000 >/dev/null 2>&1 &)
+cd /workspace/srv; (python3 -m http.server 10100 >/dev/null 2>&1 &)
 pack(){ # shot -> one clip (or a still) in srv
   for d in /workspace/out/*/; do n=$(basename $d); c=$(ls $d | wc -l); [ -f /workspace/srv/.done_$n ] && continue
     [ "$1" = all ] || [ -z "$(find $d -newermt '-150 seconds' -name '*.jpg')" ] || continue
