@@ -1,6 +1,5 @@
 #!/bin/bash
-# pack the two-second GPS shot as one clip and cut the film clips into small pieces for a slow line
-cd /workspace/srv; mkdir -p parts
-[ -s gps4k.mp4 ] || ffmpeg -nostdin -y -loglevel error -framerate 30 -i eagle/g_%03d.png -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p gps4k.mp4
-for f in [0-9]*.mp4 gps4k.mp4; do split -b 3m -d -a 2 $f parts/$f.; done; (cd parts; ls | wc -l > ../n.txt; ls -l | awk 'NR>1{print $9,$5}' > ../list.txt)
-echo "EV PARTS $(cat n.txt)"
+# seven clips were packed before all their frames were there: pack them again from the frames on disk
+cd /workspace/srv; mkdir -p fix; rm -f fix/* fixlist.txt
+for n in 000 013 026 042 049 066 072; do ffmpeg -nostdin -y -loglevel error -framerate 24 -i /workspace/out/$n/%04d.jpg -c:v libx264 -preset fast -crf 14 -pix_fmt yuv420p fix/$n.mp4; echo "EV FIX $n $(ls /workspace/out/$n/*.jpg | wc -l)"; done
+cd fix; for f in *.mp4; do split -b 3m -d -a 2 $f $f.; done; ls -l *.mp4.?? | awk '{print $9,$5}' > ../fixlist.tmp; (for n in 000 013 026 042 049 066 072; do echo "#$n $(ls /workspace/out/$n/*.jpg | wc -l) $(md5sum < $n.mp4 | cut -c1-32)"; done) >> ../fixlist.tmp; mv ../fixlist.tmp ../fixlist.txt; echo "EV FIXDONE"
