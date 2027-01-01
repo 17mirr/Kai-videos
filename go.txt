@@ -1,1 +1,1 @@
-wait
+full 5 64
