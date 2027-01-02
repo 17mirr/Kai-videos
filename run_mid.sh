@@ -12,6 +12,7 @@ if fallocate -l 12G /workspace/.probe; then say DISK ok; else say "DISK BAD"; fi
 export GPU=1 SPP=${SPP:-48}; P=/workspace/r/bv/bin/python; O=/workspace/mid; cd /workspace/srv; (python3 -m http.server 10100 >/dev/null 2>&1 &)
 if [ "${MODE:-test}" = test ]; then mkdir -p /workspace/srv/t; for x in "g.kraf .3 .32 .34 .36" "v.sil1 .5 .52 .54" "j.kuc4 .5 .52 .54" "g.bells .5 .52 .54"; do $P /workspace/r/mid/mid.py ${x%% *} /workspace/srv/t ${x#* } 2>&1 | grep -E "^MID|rror:" | while read l; do say "$l"; done; done; say TESTDONE; return; fi
 mkdir -p $O /workspace/srv/parts
+for k in $(echo "$REDO" | tr ',' ' '); do rm -rf $O/$k.lock $O/$k.ok /workspace/srv/m$k.mp4; rm -f /workspace/srv/parts/m$k.mp4.*; say REDO $k; done
 cat > /workspace/r/pack.py <<'Y'
 # packs every finished shot as soon as it is done; prints how many shots are still missing
 import sys,os,json,subprocess
