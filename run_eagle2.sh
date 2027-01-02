@@ -21,7 +21,7 @@ if [ "${MODE:-test}" = test ]; then cd $E
  (F=400 $P mapk.py /workspace/fr pac 617; F=200 $P mapk.py /workspace/fr bases 245; F=150 $P mapk.py /workspace/fr china 211) 2>&1 | grep -E "^MP|rror:" | while read l; do say "$l"; done
  say SEG0; OUT=/workspace/ST $P cut/comp.py 32 2>&1 | grep SEG; say SEG1
  mkdir -p /workspace/srv/t; for d in /workspace/fr/*; do for f in $d/*.jpg; do cp $f /workspace/srv/t/$(basename $d)-$(basename $f); done; done; say TESTDONE; return; fi
-cd $E; NC=$(nproc); rmdir /workspace/fr/*/*.lock /workspace/S/*.lock 2>/dev/null
+cd $E; [ -f /workspace/.clean ] || { rm -rf /workspace/fr/*; touch /workspace/.clean; }; NC=$(nproc); rmdir /workspace/fr/*/*.lock /workspace/S/*.lock 2>/dev/null
 for w in $(seq ${W:-3}); do (while read s n t; do $P r3d.py /workspace/fr $s $n $t </dev/null 2>&1 | grep -E "rror:"; done < cut/jobs3d.txt) & sleep 4; done
 maps(){ tac cut/jobsmap.txt | while read s n f; do F=$f TH=1 $P mapk.py /workspace/fr $s $n </dev/null 2>&1 | grep -E "rror:"; done; }
 MP=$(( NC/5 )); [ $MP -gt 6 ] && MP=6; [ $MP -lt 1 ] && MP=1; for w in $(seq $MP); do maps & sleep 2; done
